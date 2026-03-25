@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classification of Mental Disorders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-darker: #020617;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.6);
+            --highlight: #a78bfa;
+            --vip-bg: linear-gradient(135deg, #d946ef, #8b5cf6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(to bottom, var(--bg-dark), var(--bg-darker));
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Merriweather', serif;
+            font-size: 26px;
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* Scroll Progress Bar */
+        #progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+            transition: width 0.1s ease-out;
+        }
+
+        /* Layout */
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 80px 20px 120px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5em; /* Generous paragraph spacing */
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2em;
+        }
+
+        .logo {
+            max-width: 100%;
+            width: 350px;
+            height: auto;
+            filter: drop-shadow(0px 0px 25px rgba(255, 255, 255, 0.15));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--text-main);
+            margin-bottom: 0.5em;
+        }
+
+        h2 {
+            font-size: 1.4em;
+            color: var(--accent);
+            margin-top: 1.5em;
+        }
+
+        h3 {
+            font-size: 1.1em;
+            color: var(--highlight);
+            margin-top: 1.2em;
+        }
+
+        p {
+            color: var(--text-muted);
+        }
+
+        strong {
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .keyword {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .highlight-text {
+            color: var(--highlight);
+            font-weight: 700;
+        }
+
+        ul {
+            list-style-type: none;
+            padding-left: 1em;
+            color: var(--text-muted);
+        }
+
+        li {
+            margin-bottom: 0.8em;
+            position: relative;
+            padding-left: 1.5em;
+        }
+
+        li::before {
+            content: "✨";
+            position: absolute;
+            left: -0.5em;
+            top: 0.2em;
+            font-size: 0.8em;
+        }
+
+        .code-list li::before {
+            content: "📘";
+        }
+
+        .comparison-list li::before {
+            content: "⚖️";
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .scroll-anim {
+            opacity: 0;
+            transform: translateY(40px) scale(0.98);
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: transform, opacity;
+        }
+
+        .scroll-anim.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* VIP Section / Button */
+        .vip-notice {
+            margin-top: 2em;
+            text-align: center;
+        }
+
+        .vip-button {
+            display: inline-block;
+            margin-top: 1em;
+            padding: 15px 40px;
+            font-size: 28px;
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            color: white;
+            background: var(--vip-bg);
+            border: none;
+            border-radius: 50px;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(217, 70, 239, 0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: pulseBtn 2s infinite;
+        }
+
+        .vip-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(217, 70, 239, 0.6);
+        }
+
+        @keyframes pulseBtn {
+            0% { box-shadow: 0 0 0 0 rgba(217, 70, 239, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(217, 70, 239, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(217, 70, 239, 0); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                font-size: 20px;
+            }
+            main {
+                padding: 60px 15px 100px 15px;
+            }
+            .vip-button {
+                font-size: 22px;
+                padding: 12px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <main>
+        <header class="scroll-anim">
+            <img src="https://i.imgur.com/eP0BFrd.png" alt="HGAL Academy Logo" class="logo">
+        </header>
+
+        <p class="scroll-anim">Welcome to this lecture! Right now, we shall dive into a very fascinating topic: how doctors and scientists organize and make sense of different types of mental health conditions. We call this the <strong class="keyword">Classification of Mental Disorders</strong>. 🧠✨</p>
+
+        <p class="scroll-anim">Imagine you have a giant toy box filled with thousands of different Lego pieces. If you want to build a spaceship, it would take forever to find the right parts if they were all jumbled together. But, if you sort them into groups—all the red blocks here, all the wheels there—it becomes much easier! That is exactly what <span class="highlight-text">classification</span> is. It is simply the organization of items into groups based on their common properties. 🧩</p>
+
+        <p class="scroll-anim">Okay, let’s now move on to how the experts actually do this. There are two main approaches to classifying mental conditions and disorders, and both have their own special strengths and limitations. Let's look at them:</p>
+
+        <p class="scroll-anim">First, we have the <strong class="keyword">Categorical Approach</strong>. This is a very simple "Yes or No" approach. It focuses entirely on deciding whether a mental disorder is present or absent. Think of it like a light switch—it is strictly black or white, with absolutely no grey areas. You either have the condition, or you do not. 💡</p>
+
+        <p class="scroll-anim">Second, we have the <strong class="keyword">Dimensional Approach</strong>. Instead of putting people into strict boxes, this approach focuses on the <em>extent</em> or <em>amount</em> to which a person has a disorder. It places people on a dimension or a scale (sometimes seen as dimensions of personality). So, in this method, diagnosis isn't just about saying "yes" or "no." Rather, it is about figuring out the degree to which a particular characteristic is present. Think of it like a dimmer switch for a light, where you can have just a tiny glow, a medium light, or super bright light! 🎚️</p>
+
+        <p class="scroll-anim">Now that we understand these two approaches, let's talk about how this field is always growing. Like any growing branch of medicine, psychiatry (the medical field of mental health) has been rapidly changing its classification systems. Why? Because doctors need to keep up with a massive conglomeration of growing research data! They are constantly learning new things about epidemiology (how diseases spread), symptomatology (the signs and symptoms), prognostic factors (predicting how a patient will do), treatment methods, and discovering exciting new theories for what actually causes psychiatric disorders. 📈🏥</p>
+
+        <h2 class="scroll-anim">Group I: Classification of Psychiatric Disorders</h2>
+
+        <p class="scroll-anim">Next, we’ll look at the actual rulebooks the doctors use. At present, there are two major classifications in psychiatry worldwide. They are known as the <strong>ICD-10</strong> (created in 1992) and the <strong>DSM-IV</strong> (created in 1994). Let's explore them one by one!</p>
+
+        <h3 class="scroll-anim">The ICD-10 (1992) 🌍</h3>
+
+        <p class="scroll-anim">ICD-10 stands for the <em>International Statistical Classification of Disease and Related Health Problems</em>. This is a massive classification system created by the World Health Organization (WHO) for absolutely all diseases and related problems. It's like a giant encyclopedia for every illness you can think of! 📚</p>
+
+        <p class="scroll-anim">If you open this giant book to Chapter ‘F’, that is where you will find psychiatric disorders classified as mental and behavioural disorders. They use a really neat alphanumeric coding system that goes from F00 all the way to F99. Let me show you the main categories you would find inside, just so you can see how wonderfully organized it is. Don't worry about memorizing every single one; just look at how carefully doctors sort everything out (taken from Dr. Ahuja’s STB psychiatry):</p>
+
+        <ul class="scroll-anim code-list">
+            <li><strong>F00 - F09:</strong> Organic, Including Symptomatic Mental Disorders. This includes things like:<br>
+                F00 Dementia in Alzheimer’s disease<br>
+                F01 Vascular dementia<br>
+                F04 Organic amnestic syndrome<br>
+                F05 Delirium<br>
+                F06 Other mental disorders due to brain damage and dysfunction and to physical disease<br>
+                F07 Personality and behavioural disorders due to brain disease, damage and dysfunction
+            </li>
+            <li><strong>F10 - F19:</strong> Mental and Behavioural Disorders Due to Psychoactive Substance Use. This means issues caused by things people consume, such as:<br>
+                F10 ...due to use of alcohol<br>
+                F11 ...due to use of opioids<br>
+                F12 ...due to use of cannabinoids<br>
+                F13 ...due to use of sedatives or hypnotics<br>
+                F14 ...due to use of cocaine<br>
+                F16 ...due to use of hallucinogens
+            </li>
+            <li><strong>F20 - F29:</strong> Schizophrenia, Schizotypal and Delusional Disorders. This includes:<br>
+                F20 Schizophrenia (which breaks down further into F20.0 paranoid, F20.1 hebephrenic, F20.1 catatonic, F20.3 undifferentiated, F20.4 post-schizophrenic depression, F20.5 residual, and F20.6 simple schizophrenia)<br>
+                F21 Schizotypal disorder<br>
+                F22 Persistent delusional disorders<br>
+                F23 Acute and transient psychotic disorders<br>
+                F24 Induced delusional disorders<br>
+                F25 Schizoaffective disorders
+            </li>
+            <li><strong>F30 - F39:</strong> Mood (Affective) Disorders. This deals with our feelings and emotions:<br>
+                F30 Manic episode<br>
+                F31 Bipolar affective disorder<br>
+                F32 Depressive episode<br>
+                F33 Recurrent depressive disorder<br>
+                F34 Persistent mood disorder
+            </li>
+            <li><strong>F40 - F49:</strong> Neurotic, Stress-Related and Somatoform Disorders. Such as:<br>
+                F40 Phobic anxiety disorders<br>
+                F41 Other anxiety disorders<br>
+                F42 Obsessive-compulsive disorder<br>
+                F43 Reaction to severe stress and adjustment disorders<br>
+                F44 Dissociative (conversion) disorders<br>
+                F45 Somatoform disorders
+            </li>
+            <li><strong>F50 - F59:</strong> Behavioural Syndromes Associated with Physiological Disturbances and Physical Factors:<br>
+                F50 Eating disorders<br>
+                F51 Non-organic sleep disorders<br>
+                F52 Sexual dysfunction, not caused by organic disorder or disease
+            </li>
+            <li><strong>F60 - F69:</strong> Disorders of Adult Personality and Behaviour:<br>
+                F60 Specific personality disorders (like F60.0 paranoid, F60.1 schizoid, F60.2 dissocial, F60.3 emotionally unstable, F60.4 histrionic, F60.5 anankastic, F60.6 anxious, and F60.7 dependent personality disorder)<br>
+                F61 Mixed and other personality disorders<br>
+                F62 Enduring personality changes, not attributable to brain damage and disease<br>
+                F63 Habit and impulse disorders<br>
+                F64 Gender identity disorders<br>
+                F65 Disorders of sexual preference
+            </li>
+            <li><strong>F70 - F79:</strong> Mental Retardation:<br>
+                F70 Mild mental retardation<br>
+                F71 Moderate mental retardation<br>
+                F72 Severe mental retardation<br>
+                F73 Profound mental retardation
+            </li>
+            <li><strong>F80 - F89:</strong> Disorders of Psychological Development:<br>
+                F80 Specific development disorders of speech and language<br>
+                F81 Specific development disorders of scholastic skills<br>
+                F82 Specific development disorders of motor function<br>
+                F83 Mixed specific development disorders<br>
+                F84 Pervasive development disorders
+            </li>
+            <li><strong>F90 - F98:</strong> Behavioural and Emotional Disorders with Onset Usually Occurring in Childhood and Adolescence:<br>
+                F90 Hyperkinetic disorders<br>
+                F91 Conduct disorders<br>
+                F93 Emotional disorders with onset specific to childhood<br>
+                F94 Disorders of social functioning with onset specific to childhood and adolescence<br>
+                F95 Tic disorders<br>
+                F98 Other behavioural and emotional disorders with onset usually occurring in childhood and adolescence.
+            </li>
+            <li><strong>F99:</strong> Unspecified Mental Disorder</li>
+        </ul>
+
+        <h3 class="scroll-anim">The DSM-IV (1994) 🇺🇸</h3>
+
+        <p class="scroll-anim">At this point, it’s important to consider the second big rulebook: the DSM-IV, which stands for the <em>Diagnostic and Statistical Manual of Mental Disorders</em>. This classification was created by the American Psychiatric Association (APA). 🦅</p>
+
+        <p class="scroll-anim">What makes the DSM-IV really special is the pattern it adopted. It uses a <strong class="keyword">Multiaxial system</strong>. "Multi" means many, and an "axis" is like a different angle or viewpoint. So, this system evaluates patients along several different dimensions to get a complete picture of who they are! It contains five axes in total. Interestingly, Axis I and Axis II alone make up the entire classification, containing more than 300 specific disorders! Let's look at the five windows doctors look through:</p>
+
+        <ul class="scroll-anim">
+            <li><strong>Axis I:</strong> Clinical psychiatric diagnosis</li>
+            <li><strong>Axis II:</strong> Personality disorder and mental retardation</li>
+            <li><strong>Axis III:</strong> General medical conditions</li>
+            <li><strong>Axis IV:</strong> Psychosocial and environmental problems</li>
+            <li><strong>Axis V:</strong> Global assessment of functioning in current and past one year</li>
+        </ul>
+
+        <p class="scroll-anim">If we put these two rulebooks side-by-side, we can easily spot the differences. Here is a quick comparison between the ICD-10 and the DSM-IV:</p>
+
+        <ul class="scroll-anim comparison-list">
+            <li><strong>Origin:</strong> The ICD-10 is International, while the DSM-IV is from the American Psychiatric Association.</li>
+            <li><strong>Presentation:</strong> The ICD-10 has different versions for clinical primary care work and research, whereas the DSM-IV is just a single version.</li>
+            <li><strong>Language:</strong> The ICD-10 is widely available in all spoken languages, but the DSM-IV is an English version only.</li>
+            <li><strong>Structure:</strong> The ICD-10 uses a Single axis, while the DSM-IV uses a Multiaxial structure.</li>
+            <li><strong>Content:</strong> In the ICD-10, diagnostic criteria do not include social consequences of the disorder. However, in the DSM-IV, diagnostic criteria usually include occupational or other areas of functioning.</li>
+        </ul>
+
+        <h2 class="scroll-anim">Group II: Broad Groupings of Psychiatric Disorders</h2>
+
+        <p class="scroll-anim">Let’s now dive into another way to look at all of this. Besides the big rulebooks, psychiatric disorders—including mental subnormality (which was formerly known as mental deficiency)—can be classified into three broad, easy-to-understand groupings:</p>
+
+        <ul class="scroll-anim">
+            <li>1. Mental subnormality</li>
+            <li>2. Neuroses (Psychoneuroses)</li>
+            <li>3. Psychoses</li>
+        </ul>
+
+        <h3 class="scroll-anim">1. Mental Subnormality 🧩</h3>
+        <p class="scroll-anim">This term (whose old name was Mental Deficiency) refers essentially to a subnormality of the intellect. This means a person's thinking and learning abilities are lower than average, as opposed to an abnormality in any other direction. A very important key here is that this subnormality has been present right from birth or a very early age. Because it starts so early, it differs entirely from conditions of intellectual impairment acquired later in life (like dementia), which can be irreversible or progressive. 🕰️</p>
+        
+        <p class="scroll-anim">It's also important to note that while they are in a class of their own, patients with mental subnormality can still manifest psychotic and neurotic symptoms, and abnormalities of personality are common.</p>
+        
+        <p class="scroll-anim"><em>Examples of Mental Subnormality (Note: these are very old historical medical terms):</em></p>
+        <ul class="scroll-anim">
+            <li>Idiot</li>
+            <li>Imbecile</li>
+            <li>Feeble Minded</li>
+            <li>Dullness</li>
+        </ul>
+        <p class="scroll-anim">These fall under categories like "Subnormal" and "Severely subnormal".</p>
+
+        <p class="scroll-anim"><em>What causes this?</em> The causes include a genetic basis, biochemical abnormality, brain damage (in many cases), or at times it is unknown. However, even the unknown cases will probably turn out to have some essential organic (physical) cause once we learn more! 🧬</p>
+
+        <h3 class="scroll-anim">2. Psychoneuroses (or Neuroses) 🌧️</h3>
+        <p class="scroll-anim">Okay, let's now talk about Neuroses. These are the minor forms of psychiatric disorders. Generally speaking, in neuroses, the patient’s failure in adapting to the world is <em>partial</em> rather than <em>complete</em>. This means they are still mostly in touch with reality, but they are struggling. Often, the patient seeks help because they genuinely feel ill and want to get better. It is highly unusual for neurotic disorders to become so severe that continuation of life in the community becomes impossible, or that the patient becomes a danger to themselves or others. ❤️‍🩹</p>
+
+        <p class="scroll-anim"><em>Examples of Neuroses:</em></p>
+        <ul class="scroll-anim">
+            <li>Anxiety Neurosis</li>
+            <li>Obsessional Neurosis</li>
+            <li>Hysterical Neurosis</li>
+            <li>Phobic Neurosis</li>
+        </ul>
+
+        <p class="scroll-anim"><em>What causes Neuroses?</em> They can be caused by emotional conflict, maladjustment to life situations (struggling to handle big changes), and sometimes genetic and constitutional factors may contribute. 🌧️</p>
+
+        <h3 class="scroll-anim">3. Psychotic Disorders ⛈️</h3>
+        <p class="scroll-anim">Finally, we reach Psychoses. These are the <em>major</em> forms of psychiatric disorders. They are more severe, and we can divide them into two distinct types: Organic and Functional.</p>
+
+        <p class="scroll-anim"><strong class="highlight-text">A. Organic Psychoses:</strong> Think of the word "organic" like the physical hardware of a computer. An organic mental disorder is usually considered to be one where doctors can actually find clinical evidence of disease or damage to the brain while the person is alive, or demonstrable changes in the cerebral structure after death. However, even if no obvious structural change can be seen, it's considered organic if the cause is some direct interference with the physical functioning of the brain. 🔬</p>
+
+        <p class="scroll-anim"><strong class="highlight-text">B. Functional Psychoses:</strong> If organic is the hardware, think of "functional" like a software glitch. The term “functional” is generally applied to conditions where the cause is NOT due to some known physical disorder. Though, in such cases, it cannot always be assumed that the origin is purely psychological in nature. The functional psychoses can be divided into two main groups: The Manic-depressive disorders and Schizophrenic reaction types. Let's look closely at these two!</p>
+
+        <p class="scroll-anim"><strong>The Manic-Depressive Disorders:</strong> These are a group of “major affective disorders” characterized by severe disturbances of mood. We are talking about extreme elation (super high energy) or deep depression, far beyond the range of normal everyday mood swings. These extreme moods completely dominate the mental life of the patient. They are classified as manic type, depressed type, or circular type. <br><br>
+        Here is a key detail: Individuals who have depressions only are said to have “Bipolar I” affective illness. Meanwhile, those who also experience manic states have “Bipolar II” affective illness. 🎢</p>
+        
+        <p class="scroll-anim"><em>Examples of manic-depressive disorders:</em> Depressive illness, Manic illness, Involutional melancholia (or depression), and Manic-depressive illness.</p>
+
+        <p class="scroll-anim"><strong>Schizophrenic Reaction Illness:</strong> Schizophrenic disorders are amongst the commonest of psychiatric disorders. The word Schizophrenia literally means "splitting of the personality". It is a syndrome where we find specific psychological manifestations that doctors can recognize clinically. It usually occurs in younger age groups and commonly leads to a disintegration (falling apart) of the personality. A person with schizophrenia has peculiar ways of thinking and behaving, and perceives their environment in an abnormal way. 🌀</p>
+
+        <p class="scroll-anim"><em>Examples of Schizophrenia:</em> Simple Schizophrenia, Catatonic Schizophrenia, Paranoid Schizophrenia, and Hebephrenic Schizophrenia.</p>
+
+        <h3 class="scroll-anim">A Quick Note to Remember 📌</h3>
+        <p class="scroll-anim">Before we wrap up, keep this important summary in mind: The term “organic mental disorder” denotes psychologic and behavioural abnormalities resulting from transient (temporary) or permanent cerebral dysfunction. Organic mental disorders are distinguished from functional disorders (like Schizophrenia and affective illness) in that they have known biologic causes and pathophysiologic mechanisms; whereas the functional disorders do not.</p>
+        
+        <p class="scroll-anim">And that concludes our wonderful journey through the classification of mental disorders! You've done an amazing job following along. 🎓🌟</p>
+
+        <!-- VIP Section Continuous Flow -->
+        <p class="scroll-anim vip-notice">
+            Join our VIP if you're yet to, for more study materials and other bonuses (worth #115,000). <br>
+            For more details click below <br><br>
+            👇
+            <br>
+            <a href="https://tinyurl.com/2dbtvx2b" target="_blank" class="vip-button">Click Here</a>
+        </p>
+
+    </main>
+
+    <script>
+        // Scroll Progress Bar Logic
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progress-bar').style.width = scrolled + '%';
+        });
+
+        // Intersection Observer for popping animation
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15 // Triggers when 15% of the element is visible
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    // Optional: Unobserve after animating once to keep it fully visible
+                    // observer.unobserve(entry.target); 
+                } else {
+                    // Remove this else block if you want the animation to happen only once.
+                    // Keeping it allows elements to re-animate when scrolling back up and down.
+                    entry.target.classList.remove('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Select all elements with the 'scroll-anim' class and observe them
+        document.querySelectorAll('.scroll-anim').forEach((element) => {
+            observer.observe(element);
+        });
+    </script>
+</body>
+</html>
